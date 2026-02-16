@@ -1,0 +1,58 @@
+@startuml StoreFront_ClassDiagram
+!theme plain
+
+package "com.bschoolland" {
+    class Main {
+        +main(String[]): void
+    }
+
+    class StartingActions {
+        +start(StoreFront): void
+    }
+
+    class CustomerActions {
+        -store: StoreFront
+        -inputUtilities: InputUtilities
+        +CustomerActions(StoreFront)
+        +handleCustomerActions(): void
+    }
+
+    class StoreManagerActions {
+        -store: StoreFront
+        -inputUtilities: InputUtilities
+        +StoreManagerActions(StoreFront)
+        +handleManagerActions(): void
+    }
+}
+
+package "com.bschoolland.services" {
+    class StoreFront {
+    }
+}
+
+package "com.bschoolland.util" {
+    class InputUtilities {
+        -scanner: Scanner
+        +readInt(String): int
+        +readInt(String, int, int): int
+        +readBoolean(String): boolean
+        +readLocalDate(String, String): LocalDate
+        +waitForEnter(): void
+    }
+}
+
+' Relationships
+Main --> StartingActions : creates
+Main --> StoreFront : creates
+StartingActions --> CustomerActions : creates
+StartingActions --> StoreManagerActions : creates
+StartingActions --> InputUtilities : creates
+StartingActions --> StoreFront : uses
+
+CustomerActions --> StoreFront : uses
+CustomerActions --> InputUtilities : uses
+
+StoreManagerActions --> StoreFront : uses
+StoreManagerActions --> InputUtilities : uses
+
+@enduml

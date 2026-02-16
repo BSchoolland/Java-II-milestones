@@ -131,4 +131,37 @@ public class InputUtilities {
     public void waitForEnter() {
         scanner.nextLine();
     }
+
+    /**
+     * Reads a string from the console.
+     * @param prompt The message to prompt the user for input.
+     * @return The string entered by the user.
+     * To use this method, create an instance of InputUtilities in your class and call the readString() method with a prompt message.
+     * For example: InputUtilities inputUtilities = new InputUtilities();
+     * String text = inputUtilities.readString("Enter your name: ");
+     */
+    public String readString(String prompt) {
+        System.out.println(prompt);
+        return scanner.nextLine();
+    }
+
+    /**
+     * Reads a double from the console with error handling.
+     * @param prompt The message to prompt the user for input.
+     * @return The valid double entered by the user.
+     */
+    public double readDouble(String prompt) {
+        double result = 0;
+        boolean isValid = false;
+        while (!isValid) {
+            try {
+                System.out.println(prompt);
+                result = Double.parseDouble(scanner.nextLine());
+                isValid = true;
+            } catch (NumberFormatException e) {
+                System.out.println("Invalid input. Please enter a valid number.");
+            }
+        }
+        return result;
+    }
 }

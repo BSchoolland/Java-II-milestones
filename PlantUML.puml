@@ -1,0 +1,82 @@
+@startuml
+skinparam conditionStyle diamond
+skinparam wrapWidth 200
+
+start
+
+:Welcome to StoreFront!
+Select (1) customer or (2) manager;
+
+:Read input (0..2);
+
+if (input) is (1) then
+    :CustomerActions(store);
+    
+    repeat
+        :Customer Menu
+        1 View Products
+        2 Search (Name/Desc)
+        3-6 Cart ops (Milestone 3)
+        0 Exit;
+        
+        :Read choice;
+        
+        switch (choice)
+        case (1)
+            :Display all products
+            from InventoryManager;
+        case (2)
+            :Search by name or description
+            (case-insensitive);
+        case (3-6)
+            :Placeholder for Milestone 3;
+        case (0)
+            break
+        endswitch
+    repeat while (true)
+
+else (2)
+    :StoreManagerActions(store);
+    
+    repeat
+        :Manager Menu
+        1 View Products
+        2 Search (Name/Desc)
+        3 Add Product
+        4 Remove Product
+        5 Update Product
+        6-7 File I/O (Milestone 4)
+        0 Exit;
+        
+        :Read choice;
+        
+        switch (choice)
+        case (1)
+            :Display all products
+            from InventoryManager;
+        case (2)
+            :Search by name or description
+            (case-insensitive);
+        case (3)
+            :Select type (Weapon/Armor/Health)
+            Enter properties, generate unique ID
+            Add to inventory;
+        case (4)
+            :Select product by ID
+            Confirm and remove;
+        case (5)
+            :Select product by ID
+            Update properties
+            (instanceof for subclass fields);
+        case (6-7)
+            :Placeholder for Milestone 4;
+        case (0)
+            break
+        endswitch
+    repeat while (true)
+
+endif
+
+:Goodbye!;
+stop
+@enduml
