@@ -1,54 +1,58 @@
 package com.bschoolland.models;
 
-import java.util.ArrayList;
-import java.util.List;
-
 /**
- * Represents a health/potion product that can be sold in the store.
- * Extends SalableProduct with health points and ingredients properties.
+ * Represents a health product available in the arena store.
+ * Health items extend {@link SalableProduct} and add a healAmount attribute
+ * that indicates how many hit points the item restores when used.
+ *
+ * @author Benjamin Schoolland
+ * @version 1.0
  */
 public class Health extends SalableProduct {
-    private int healthPoints;
-    private List<String> ingredients;
+
+    /** The number of hit points this item restores. */
+    private int healAmount;
 
     /**
-     * Constructor for Health.
-     * @param id The unique identifier for the product.
-     * @param name The name of the health item.
-     * @param description The description of the health item.
-     * @param price The price of the health item.
-     * @param healthPoints The health points restored by the item.
-     * @param ingredients The list of ingredients in the item.
+     * Constructs a new Health item with the specified attributes.
+     *
+     * @param name        the name of the health item
+     * @param description a brief description of the health item
+     * @param price       the price in gold coins
+     * @param quantity    the quantity available in inventory
+     * @param healAmount  the number of hit points restored
      */
-    public Health(int id, String name, String description, double price, int healthPoints, List<String> ingredients) {
-        super(id, name, description, price);
-        this.healthPoints = healthPoints;
-        this.ingredients = new ArrayList<>(ingredients);
+    public Health(String name, String description, double price, int quantity, int healAmount) {
+        super(name, description, price, quantity);
+        this.healAmount = healAmount;
     }
 
-    public int getHealthPoints() {
-        return healthPoints;
+    /**
+     * Returns the heal amount of this health item.
+     *
+     * @return the hit points restored
+     */
+    public int getHealAmount() {
+        return healAmount;
     }
 
-    public void setHealthPoints(int healthPoints) {
-        this.healthPoints = healthPoints;
+    /**
+     * Sets the heal amount of this health item.
+     *
+     * @param healAmount the new hit points restored
+     */
+    public void setHealAmount(int healAmount) {
+        this.healAmount = healAmount;
     }
 
-    public List<String> getIngredients() {
-        return new ArrayList<>(ingredients);
-    }
-
-    public void setIngredients(List<String> ingredients) {
-        this.ingredients = new ArrayList<>(ingredients);
-    }
-
-    @Override
-    public String getProductType() {
-        return "Health";
-    }
-
+    /**
+     * Returns a formatted string representation of the health item,
+     * including its heal amount attribute.
+     *
+     * @return a string describing the health item
+     */
     @Override
     public String toString() {
-        return super.toString() + ", Health Points: " + healthPoints + ", Ingredients: " + ingredients;
+        return super.toString() + String.format(" | Heal: %d HP", healAmount);
     }
 }

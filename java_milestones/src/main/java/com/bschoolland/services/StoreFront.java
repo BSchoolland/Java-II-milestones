@@ -1,66 +1,146 @@
 package com.bschoolland.services;
 
+import com.bschoolland.models.SalableProduct;
+import com.bschoolland.models.Weapon;
+import com.bschoolland.models.Armor;
+import com.bschoolland.models.Health;
+
+import java.util.ArrayList;
+import java.util.List;
+
 /**
- * Represents the store front of the application.
- * Central management point with composition relationships.
- * Holds the InventoryManager and ShoppingCart and initializes the available products.
+ * Manages the store front inventory for the Game Item Shop.
+ * Provides functionality to initialize inventory, view products,
+ * purchase products, and return (cancel) purchases.
+ * The store is populated with hard-coded initial inventory
+ * consisting of weapons, armor, and health items.
+ *
+ * @author Benjamin Schoolland
+ * @version 1.0
  */
 public class StoreFront {
 
-    private InventoryManager inventoryManager;
-    // private ShoppingCart cart; // Implemented in Milestone 3
+    /** The list of salable products available in the store inventory. */
+    private List<SalableProduct> inventory;
 
     /**
-     * Constructor for the StoreFront class.
-     * Initializes the inventory and cart.
+     * Constructs a new StoreFront and populates it with the initial
+     * hard-coded inventory of arena products.
      */
     public StoreFront() {
-        // Initialize the inventory with sample products
-        this.inventoryManager = new InventoryManager(true);
-        // this.cart = new ShoppingCart(); // Implemented in Milestone 3
+        inventory = new ArrayList<>();
+        initializeInventory();
     }
 
     /**
-     * Serialize the inventory to a file.
-     * Implement this method in Milestone 4.
-     * @param filename the name of the file to save the inventory to
-     * @return true if the inventory was saved successfully, false otherwise
+     * Populates the store inventory with the initial set of products.
+     * Includes 2 weapons, 2 armor pieces, and 2 health items.
      */
-    public boolean saveInventoryToFile(String filename) {
-        // TODO: Implement this method in Milestone 4.
-        return false;
+    private void initializeInventory() {
+        // Weapons
+        inventory.add(new Weapon("Flame Sword",
+                "A blazing sword forged in dragon fire",
+                150.00, 5, 35));
+        inventory.add(new Weapon("Shadow Dagger",
+                "A swift dagger that strikes from the darkness",
+                85.00, 8, 20));
+
+        // Armor
+        inventory.add(new Armor("Iron Shield",
+                "A sturdy shield made of tempered iron",
+                120.00, 4, 30));
+        inventory.add(new Armor("Dragon Scale Chestplate",
+                "Legendary armor crafted from dragon scales",
+                250.00, 3, 50));
+
+        // Health
+        inventory.add(new Health("Healing Potion",
+                "A crimson potion that restores vitality",
+                25.00, 15, 50));
+        inventory.add(new Health("Elixir of Life",
+                "A rare elixir that fully restores health",
+                75.00, 5, 100));
     }
 
     /**
-     * Load the inventory from a file.
-     * Implement this method in Milestone 4.
-     * @param filename the name of the file to load the inventory from
-     * @return true if the inventory was loaded successfully, false otherwise
+     * Returns the list of all products currently in the store inventory.
+     *
+     * @return the list of salable products
      */
-    public boolean loadInventoryFromFile(String filename) {
-        // TODO: Implement this method in Milestone 4.
-        return false;
+    public List<SalableProduct> getInventory() {
+        return inventory;
     }
 
-    // Standard getters and setters
-
-    public InventoryManager getInventoryManager() {
-        return inventoryManager;
-    }
-
-    public void setInventoryManager(InventoryManager inventoryManager) {
-        this.inventoryManager = inventoryManager;
-    }
-
-    /*
-     * Uncomment when implementing Milestone 3
-     * 
-     * public ShoppingCart getCart() {
-     *     return cart;
-     * }
-     * 
-     * public void setCart(ShoppingCart cart) {
-     *     this.cart = cart;
-     * }
+    /**
+     * Displays all products in the store inventory to the console,
+     * numbered for easy selection.
      */
+    public void displayProducts() {
+        System.out.println("\n===== Game Item Shop - Inventory =====");
+        System.out.printf("%-4s %-25s | %-45s | %13s | %s%n",
+                "#", "Name", "Description", "Price", "Details");
+        System.out.println("-".repeat(120));
+        for (int i = 0; i < inventory.size(); i++) {
+            System.out.printf("%-4d %s%n", (i + 1), inventory.get(i).toString());
+        }
+        System.out.println("=".repeat(120));
+    }
+
+    /**
+     * Attempts to purchase a product by reducing its inventory quantity by one.
+     * Returns true if the purchase was successful, false if the product is
+     * out of stock.
+     *
+     * @param index the zero-based index of the product in the inventory list
+     * @return {@code true} if the purchase succeeded, {@code false} if out of stock
+     */
+    public boolean purchaseProduct(int index) {
+        if (index < 0 || index >= inventory.size()) {
+            return false;
+        }
+        SalableProduct product = inventory.get(index);
+        if (product.getQuantity() <= 0) {
+            return false;
+        }
+        product.setQuantity(product.getQuantity() - 1);
+        return true;
+    }
+
+    /**
+     * Cancels a purchase (returns a product) by increasing its inventory
+     * quantity by one.
+     *
+     * @param index the zero-based index of the product in the inventory list
+     * @return {@code true} if the return succeeded, {@code false} if the index is invalid
+     */
+    public boolean returnProduct(int index) {
+        if (index < 0 || index >= inventory.size()) {
+            return false;
+        }
+        SalableProduct product = inventory.get(index);
+        product.setQuantity(product.getQuantity() + 1);
+        return true;
+    }
+
+    /**
+     * Returns the number of products in the store inventory.
+     *
+     * @return the inventory size
+     */
+    public int getInventorySize() {
+        return inventory.size();
+    }
+
+    /**
+     * Returns the product at the specified index.
+     *
+     * @param index the zero-based index of the product
+     * @return the {@link SalableProduct} at the given index, or {@code null} if invalid
+     */
+    public SalableProduct getProduct(int index) {
+        if (index < 0 || index >= inventory.size()) {
+            return null;
+        }
+        return inventory.get(index);
+    }
 }

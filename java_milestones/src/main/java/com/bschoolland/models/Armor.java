@@ -1,51 +1,58 @@
 package com.bschoolland.models;
 
 /**
- * Represents an armor product that can be sold in the store.
- * Extends SalableProduct with protection multiplier and weight properties.
+ * Represents an armor product available in the arena store.
+ * Armor extends {@link SalableProduct} and adds a defense attribute
+ * that indicates how much damage the armor absorbs in combat.
+ *
+ * @author Benjamin Schoolland
+ * @version 1.0
  */
 public class Armor extends SalableProduct {
-    private int protectionMultiplier;
-    private double weight;
+
+    /** The amount of damage this armor absorbs per hit. */
+    private int defense;
 
     /**
-     * Constructor for Armor.
-     * @param id The unique identifier for the product.
-     * @param name The name of the armor.
-     * @param description The description of the armor.
-     * @param price The price of the armor.
-     * @param protectionMultiplier The protection multiplier of the armor.
-     * @param weight The weight of the armor.
+     * Constructs a new Armor with the specified attributes.
+     *
+     * @param name        the name of the armor
+     * @param description a brief description of the armor
+     * @param price       the price in gold coins
+     * @param quantity    the quantity available in inventory
+     * @param defense     the defense points provided
      */
-    public Armor(int id, String name, String description, double price, int protectionMultiplier, double weight) {
-        super(id, name, description, price);
-        this.protectionMultiplier = protectionMultiplier;
-        this.weight = weight;
+    public Armor(String name, String description, double price, int quantity, int defense) {
+        super(name, description, price, quantity);
+        this.defense = defense;
     }
 
-    public int getProtectionMultiplier() {
-        return protectionMultiplier;
+    /**
+     * Returns the defense value of this armor.
+     *
+     * @return the defense points
+     */
+    public int getDefense() {
+        return defense;
     }
 
-    public void setProtectionMultiplier(int protectionMultiplier) {
-        this.protectionMultiplier = protectionMultiplier;
+    /**
+     * Sets the defense value of this armor.
+     *
+     * @param defense the new defense points
+     */
+    public void setDefense(int defense) {
+        this.defense = defense;
     }
 
-    public double getWeight() {
-        return weight;
-    }
-
-    public void setWeight(double weight) {
-        this.weight = weight;
-    }
-
-    @Override
-    public String getProductType() {
-        return "Armor";
-    }
-
+    /**
+     * Returns a formatted string representation of the armor,
+     * including its defense attribute.
+     *
+     * @return a string describing the armor
+     */
     @Override
     public String toString() {
-        return super.toString() + ", Protection: " + protectionMultiplier + ", Weight: " + weight;
+        return super.toString() + String.format(" | Def: %d", defense);
     }
 }
