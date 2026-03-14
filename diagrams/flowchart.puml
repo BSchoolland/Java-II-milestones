@@ -5,34 +5,67 @@ skinparam defaultFontName "SansSerif"
 skinparam titleFontSize 16
 skinparam activityFontSize 12
 
-title Flowchart – Game User Interaction with Store Front
+title Flowchart – Game User Interaction with Store Front, Inventory Manager, and Shopping Cart
 
 start
 
 :Display Welcome Message;
 
 if (Customer or Manager?) then (Customer)
+    :Initialize Shopping Cart
+    (via StoreFront);
     :Display Customer Menu;
     
     repeat
         if (Select Action?) then (View Products)
+            :StoreFront calls
+            InventoryManager.getInventory();
             :Display All Products
             in Store Inventory;
-        elseif (Purchase) then
+        elseif (Purchase / Add to Cart) then
             :Display Products &
             Prompt for Selection;
+            :StoreFront calls
+            InventoryManager.removeProduct();
             if (In Stock?) then (Yes)
-                :Purchase Successful!
-                Quantity Decremented;
+                :StoreFront calls
+                ShoppingCart.addProduct();
+                :Item Added to Cart!
+                Inventory Quantity Decremented;
             else (No)
                 :Error: Product is
                 Out of Stock;
             endif
-        elseif (Return) then
-            :Display Products &
-            Prompt for Return Selection;
-            :Return Successful!
-            Quantity Incremented;
+        elseif (View Cart) then
+            :StoreFront calls
+            ShoppingCart.getContents();
+            :Display Cart Items
+            and Total Price;
+        elseif (Return / Remove from Cart) then
+            :Display Cart &
+            Prompt for Selection;
+            :StoreFront calls
+            ShoppingCart.removeProduct();
+            :StoreFront calls
+            InventoryManager.addProduct();
+            :Item Removed from Cart!
+            Inventory Quantity Incremented;
+        elseif (Checkout) then
+            if (Cart Empty?) then (Yes)
+                :Error: Nothing to
+                checkout;
+            else (No)
+                :Display Cart Total;
+                :Confirm Purchase?;
+                if (Confirmed?) then (Yes)
+                    :StoreFront calls
+                    ShoppingCart.emptyCart();
+                    :Purchase Complete!
+                    Display Total Paid;
+                else (No)
+                    :Checkout Cancelled;
+                endif
+            endif
         elseif (Exit) then
             :Display Goodbye Message;
             stop

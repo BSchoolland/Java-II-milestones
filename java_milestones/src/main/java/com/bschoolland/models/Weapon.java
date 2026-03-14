@@ -4,11 +4,12 @@ package com.bschoolland.models;
  * Represents a weapon product available in the arena store.
  * Weapons extend {@link SalableProduct} and add a damage attribute
  * that indicates how much damage the weapon deals in combat.
+ * Implements {@link Comparable} to allow sorting by name (case-insensitive).
  *
  * @author Benjamin Schoolland
- * @version 1.0
+ * @version 1.1
  */
-public class Weapon extends SalableProduct {
+public class Weapon extends SalableProduct implements Comparable<Weapon> {
 
     /** The amount of damage this weapon deals per hit. */
     private int damage;
@@ -43,6 +44,19 @@ public class Weapon extends SalableProduct {
      */
     public void setDamage(int damage) {
         this.damage = damage;
+    }
+
+    /**
+     * Compares this weapon to another weapon based on name.
+     * Comparison is case-insensitive and follows alphabetical ordering.
+     *
+     * @param other the weapon to compare to
+     * @return a negative integer, zero, or a positive integer as this weapon's
+     *         name is less than, equal to, or greater than the other weapon's name
+     */
+    @Override
+    public int compareTo(Weapon other) {
+        return this.getName().compareToIgnoreCase(other.getName());
     }
 
     /**

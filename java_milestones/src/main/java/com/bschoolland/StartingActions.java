@@ -47,19 +47,10 @@ public class StartingActions {
 
         InputUtilities inputUtilities = new InputUtilities();
 
-        System.out.println(SHOPKEEPER_ART);
-        System.out.println();
+        
         System.out.println("==========================================");
         System.out.println("   Welcome to the Game Item Shop!");
         System.out.println("==========================================");
-        System.out.println();
-        System.out.println("\"Ah, a visitor! Come in, come in!\"");
-        System.out.println("\"I've got the finest weapons, sturdiest");
-        System.out.println(" armor, and most potent potions in all");
-        System.out.println(" the realm. Whether you're off to slay");
-        System.out.println(" dragons or delve into dungeons, you've");
-        System.out.println(" come to the right place!\"");
-        System.out.println();
         System.out.println("Will you be using the app as a (1) customer or (2) store manager?");
         int result = inputUtilities.readInt("Enter 1 or 2: ", 1, 2);
         if (result == 1) {

@@ -27,12 +27,17 @@ class SalableProduct {
     + toString() : String
 }
 
+interface "Comparable<Weapon>" as Comparable {
+    + compareTo(other : Weapon) : int
+}
+
 class Weapon {
     - damage : int
     --
     + Weapon(name, description, price, quantity, damage)
     + getDamage() : int
     + setDamage(damage : int) : void
+    + compareTo(other : Weapon) : int
     + toString() : String
 }
 
@@ -57,10 +62,17 @@ class Health {
 SalableProduct <|-- Weapon
 SalableProduct <|-- Armor
 SalableProduct <|-- Health
+Comparable <|.. Weapon : implements
 
 note bottom of SalableProduct
   Base class for all salable products
   in the Arena Store inventory.
+end note
+
+note right of Comparable
+  Weapon implements Comparable
+  for case-insensitive alphabetical
+  sorting by name.
 end note
 
 note bottom of Weapon

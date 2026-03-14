@@ -7,8 +7,8 @@ import com.bschoolland.util.InputUtilities;
 /**
  * Handles the customer-facing actions for the Game Item Shop application.
  * Provides a console menu allowing the customer to view products,
- * purchase items, and return (cancel) previously purchased items.
- * Interacts with the {@link StoreFront} to manage inventory operations.
+ * purchase items, view cart, return items from cart, and checkout.
+ * Interacts with the {@link StoreFront} to manage inventory and cart operations.
  * Features thematic shopkeeper dialogue for an immersive experience.
  *
  * @author Benjamin Schoolland
@@ -16,7 +16,7 @@ import com.bschoolland.util.InputUtilities;
  */
 public class CustomerActions {
 
-    /** The store front instance providing inventory access. */
+    /** The store front instance providing inventory and cart access. */
     private StoreFront store;
 
     /** The input utilities instance for reading user input. */
@@ -25,7 +25,7 @@ public class CustomerActions {
     /**
      * Constructs a new CustomerActions with a reference to the store front.
      *
-     * @param store the {@link StoreFront} instance to access inventory
+     * @param store the {@link StoreFront} instance to access inventory and cart
      */
     public CustomerActions(StoreFront store) {
         this.store = store;
@@ -45,11 +45,13 @@ public class CustomerActions {
             System.out.println("        Game Item Shop - Customer Menu");
             System.out.println("==========================================");
             System.out.println("  1. Browse Wares      (View Products)");
-            System.out.println("  2. Buy an Item       (Purchase)");
-            System.out.println("  3. Return an Item    (Refund)");
+            System.out.println("  2. Buy an Item       (Add to Cart)");
+            System.out.println("  3. View Cart         (See Your Items)");
+            System.out.println("  4. Return an Item    (Remove from Cart)");
+            System.out.println("  5. Checkout          (Complete Purchase)");
             System.out.println("  0. Leave the Shop    (Exit)");
             System.out.println("==========================================");
-            int choice = inputUtilities.readInt("What would you like to do? ", 0, 3);
+            int choice = inputUtilities.readInt("What would you like to do? ", 0, 5);
             switch (choice) {
                 case 1:
                     viewProducts();
@@ -58,7 +60,13 @@ public class CustomerActions {
                     purchaseProduct();
                     break;
                 case 3:
+                    viewCart();
+                    break;
+                case 4:
                     returnProduct();
+                    break;
+                case 5:
+                    checkout();
                     break;
                 case 0:
                     exitRequested = true;
@@ -83,9 +91,20 @@ public class CustomerActions {
     }
 
     /**
+     * Displays the contents of the shopping cart
+     * with thematic shopkeeper dialogue.
+     */
+    private void viewCart() {
+        System.out.println();
+        System.out.println("\"Let's see what you've picked out so far...\"");
+        store.displayCart();
+    }
+
+    /**
      * Guides the customer through purchasing a product.
      * Displays the inventory, prompts for a product selection,
-     * and provides shopkeeper feedback on whether the purchase
+     * adds the product to the cart and removes from inventory.
+     * Provides shopkeeper feedback on whether the purchase
      * succeeded or failed (e.g., if the item is out of stock).
      */
     private void purchaseProduct() {
@@ -98,7 +117,7 @@ public class CustomerActions {
             return;
         }
         System.out.println("Enter 0 to cancel.");
-        int choice = inputUtilities.readInt("Enter the item number to purchase: ", 0, size);
+        int choice = inputUtilities.readInt("Enter the item number to add to cart: ", 0, size);
         if (choice == 0) {
             System.out.println("\"Changed your mind? No worries, take your time!\"");
             return;
@@ -107,8 +126,8 @@ public class CustomerActions {
         SalableProduct product = store.getProduct(index);
         if (store.purchaseProduct(index)) {
             System.out.println();
-            System.out.println("\"Excellent choice! The " + product.getName() + " is yours!\"");
-            System.out.println("  Purchased for " + String.format("%.2f", product.getPrice()) + " gold.");
+            System.out.println("\"Excellent choice! The " + product.getName() + " is in your cart!\"");
+            System.out.println("  Price: " + String.format("%.2f", product.getPrice()) + " gold.");
             System.out.println("  Remaining in stock: " + product.getQuantity());
         } else {
             System.out.println();
@@ -118,28 +137,28 @@ public class CustomerActions {
     }
 
     /**
-     * Guides the customer through returning (cancelling) a previously
-     * purchased product. Displays the inventory, prompts for a product
-     * selection, and increases the inventory quantity by one.
+     * Guides the customer through returning (cancelling) a product
+     * from their shopping cart. Displays the cart, prompts for a product
+     * selection, and moves the item back to inventory.
      * Includes thematic shopkeeper dialogue.
      */
     private void returnProduct() {
         System.out.println();
-        System.out.println("\"Need to return something? No problem!\"");
-        store.displayProducts();
-        int size = store.getInventorySize();
+        System.out.println("\"Need to put something back? No problem!\"");
+        store.displayCart();
+        int size = store.getCartSize();
         if (size == 0) {
-            System.out.println("\"I don't have any items on record...\"");
+            System.out.println("\"Your cart is empty, nothing to return!\"");
             return;
         }
         System.out.println("Enter 0 to cancel.");
-        int choice = inputUtilities.readInt("Enter the item number to return: ", 0, size);
+        int choice = inputUtilities.readInt("Enter the item number to remove from cart: ", 0, size);
         if (choice == 0) {
             System.out.println("\"Keeping it after all? Good choice!\"");
             return;
         }
         int index = choice - 1;
-        SalableProduct product = store.getProduct(index);
+        SalableProduct product = store.getShoppingCart().getProduct(index);
         if (store.returnProduct(index)) {
             System.out.println();
             System.out.println("\"Got it! One " + product.getName() + " returned to the shelf.\"");
@@ -147,5 +166,33 @@ public class CustomerActions {
         } else {
             System.out.println("\"Hmm, something went wrong with that return...\"");
         }
+    }
+
+    /**
+     * Completes the customer's purchase by emptying the cart.
+     * Displays the final cart contents and total before checkout.
+     * Includes thematic shopkeeper dialogue.
+     */
+    private void checkout() {
+        System.out.println();
+        if (store.getCartSize() == 0) {
+            System.out.println("\"You haven't picked anything yet! Browse around first.\"");
+            return;
+        }
+        System.out.println("\"Ready to complete your purchase?\"");
+        store.displayCart();
+        System.out.println();
+        System.out.println("Enter 1 to confirm purchase, or 0 to cancel.");
+        int choice = inputUtilities.readInt("Confirm checkout? ", 0, 1);
+        if (choice == 0) {
+            System.out.println("\"Take your time, no rush!\"");
+            return;
+        }
+        double total = store.getCartTotal();
+        store.emptyCart();
+        System.out.println();
+        System.out.println("\"Pleasure doing business with you, adventurer!\"");
+        System.out.println("  Total paid: " + String.format("%.2f", total) + " gold.");
+        System.out.println("\"May your battles be victorious!\"");
     }
 }

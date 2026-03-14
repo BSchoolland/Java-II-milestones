@@ -24,8 +24,10 @@ class CustomerActions {
     + CustomerActions(store : StoreFront)
     + handleCustomerActions() : void
     - viewProducts() : void
+    - viewCart() : void
     - purchaseProduct() : void
     - returnProduct() : void
+    - checkout() : void
 }
 
 class StoreManagerActions {
@@ -37,16 +39,49 @@ class StoreManagerActions {
 }
 
 class StoreFront {
-    - inventory : List<SalableProduct>
+    - inventoryManager : InventoryManager
+    - shoppingCart : ShoppingCart
     --
     + StoreFront()
-    - initializeInventory() : void
+    + getInventoryManager() : InventoryManager
+    + getShoppingCart() : ShoppingCart
     + getInventory() : List<SalableProduct>
     + displayProducts() : void
+    + displayCart() : void
     + purchaseProduct(index : int) : boolean
-    + returnProduct(index : int) : boolean
+    + returnProduct(cartIndex : int) : boolean
     + getInventorySize() : int
     + getProduct(index : int) : SalableProduct
+    + getCartSize() : int
+    + emptyCart() : void
+    + getCartTotal() : double
+}
+
+class InventoryManager {
+    - inventory : List<SalableProduct>
+    --
+    + InventoryManager()
+    - initializeInventory() : void
+    + removeProduct(product : SalableProduct) : boolean
+    + addProduct(product : SalableProduct) : boolean
+    + getInventory() : List<SalableProduct>
+    + getInventorySize() : int
+    + getProduct(index : int) : SalableProduct
+}
+
+class ShoppingCart {
+    - cartItems : List<SalableProduct>
+    --
+    + ShoppingCart()
+    - initializeCart() : void
+    + addProduct(product : SalableProduct) : boolean
+    + removeProduct(product : SalableProduct) : boolean
+    + getContents() : List<SalableProduct>
+    + emptyCart() : void
+    + getCartSize() : int
+    + getProduct(index : int) : SalableProduct
+    + getTotal() : double
+    + isEmpty() : boolean
 }
 
 class InputUtilities {
@@ -56,6 +91,8 @@ class InputUtilities {
     + readInt(prompt : String, min : int, max : int) : int
     + readBoolean(prompt : String) : boolean
     + readLocalDate(prompt : String, pattern : String) : LocalDate
+    + readString(prompt : String) : String
+    + readDouble(prompt : String) : double
     + waitForEnter() : void
 }
 
@@ -67,5 +104,19 @@ CustomerActions --> StoreFront : uses
 StoreManagerActions --> StoreFront : uses
 CustomerActions --> InputUtilities : uses
 StoreManagerActions --> InputUtilities : uses
+StoreFront *-- InventoryManager : contains
+StoreFront *-- ShoppingCart : contains
+
+note bottom of InventoryManager
+  Manages store inventory.
+  Initialized on StoreFront startup.
+  Handles add/remove products.
+end note
+
+note bottom of ShoppingCart
+  Manages customer cart.
+  Initialized on StoreFront startup.
+  Tracks items before checkout.
+end note
 
 @enduml

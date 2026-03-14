@@ -1,65 +1,52 @@
 package com.bschoolland.services;
 
 import com.bschoolland.models.SalableProduct;
-import com.bschoolland.models.Weapon;
-import com.bschoolland.models.Armor;
-import com.bschoolland.models.Health;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Manages the store front inventory for the Game Item Shop.
- * Provides functionality to initialize inventory, view products,
- * purchase products, and return (cancel) purchases.
- * The store is populated with hard-coded initial inventory
- * consisting of weapons, armor, and health items.
+ * Manages the store front for the Game Item Shop.
+ * Integrates with {@link InventoryManager} for inventory operations
+ * and {@link ShoppingCart} for cart operations.
+ * Provides a unified interface for the application to interact with
+ * both inventory and shopping cart functionality.
  *
  * @author Benjamin Schoolland
- * @version 1.0
+ * @version 2.0
  */
 public class StoreFront {
 
-    /** The list of salable products available in the store inventory. */
-    private List<SalableProduct> inventory;
+    /** The inventory manager for managing store inventory. */
+    private InventoryManager inventoryManager;
+
+    /** The shopping cart for managing customer purchases. */
+    private ShoppingCart shoppingCart;
 
     /**
-     * Constructs a new StoreFront and populates it with the initial
-     * hard-coded inventory of arena products.
+     * Constructs a new StoreFront and initializes the inventory manager
+     * and shopping cart. Both are initialized when the StoreFront starts up.
      */
     public StoreFront() {
-        inventory = new ArrayList<>();
-        initializeInventory();
+        inventoryManager = new InventoryManager();
+        shoppingCart = new ShoppingCart();
     }
 
     /**
-     * Populates the store inventory with the initial set of products.
-     * Includes 2 weapons, 2 armor pieces, and 2 health items.
+     * Returns the inventory manager.
+     *
+     * @return the {@link InventoryManager} instance
      */
-    private void initializeInventory() {
-        // Weapons
-        inventory.add(new Weapon("Flame Sword",
-                "A blazing sword forged in dragon fire",
-                150.00, 5, 35));
-        inventory.add(new Weapon("Shadow Dagger",
-                "A swift dagger that strikes from the darkness",
-                85.00, 8, 20));
+    public InventoryManager getInventoryManager() {
+        return inventoryManager;
+    }
 
-        // Armor
-        inventory.add(new Armor("Iron Shield",
-                "A sturdy shield made of tempered iron",
-                120.00, 4, 30));
-        inventory.add(new Armor("Dragon Scale Chestplate",
-                "Legendary armor crafted from dragon scales",
-                250.00, 3, 50));
-
-        // Health
-        inventory.add(new Health("Healing Potion",
-                "A crimson potion that restores vitality",
-                25.00, 15, 50));
-        inventory.add(new Health("Elixir of Life",
-                "A rare elixir that fully restores health",
-                75.00, 5, 100));
+    /**
+     * Returns the shopping cart.
+     *
+     * @return the {@link ShoppingCart} instance
+     */
+    public ShoppingCart getShoppingCart() {
+        return shoppingCart;
     }
 
     /**
@@ -68,7 +55,7 @@ public class StoreFront {
      * @return the list of salable products
      */
     public List<SalableProduct> getInventory() {
-        return inventory;
+        return inventoryManager.getInventory();
     }
 
     /**
@@ -76,6 +63,7 @@ public class StoreFront {
      * numbered for easy selection.
      */
     public void displayProducts() {
+        List<SalableProduct> inventory = inventoryManager.getInventory();
         System.out.println("\n===== Game Item Shop - Inventory =====");
         System.out.printf("%-4s %-25s | %-45s | %13s | %s%n",
                 "#", "Name", "Description", "Price", "Details");
@@ -87,7 +75,31 @@ public class StoreFront {
     }
 
     /**
-     * Attempts to purchase a product by reducing its inventory quantity by one.
+     * Displays the contents of the shopping cart to the console.
+     */
+    public void displayCart() {
+        List<SalableProduct> cartItems = shoppingCart.getContents();
+        System.out.println("\n===== Shopping Cart =====");
+        if (cartItems.isEmpty()) {
+            System.out.println("Your cart is empty.");
+        } else {
+            System.out.printf("%-4s %-25s | %-45s | %13s%n",
+                    "#", "Name", "Description", "Price");
+            System.out.println("-".repeat(100));
+            for (int i = 0; i < cartItems.size(); i++) {
+                SalableProduct product = cartItems.get(i);
+                System.out.printf("%-4d %-25s | %-45s | %8.2f gold%n",
+                        (i + 1), product.getName(), product.getDescription(), product.getPrice());
+            }
+            System.out.println("-".repeat(100));
+            System.out.printf("Total: %.2f gold%n", shoppingCart.getTotal());
+        }
+        System.out.println("=".repeat(100));
+    }
+
+    /**
+     * Attempts to purchase a product by removing it from inventory
+     * and adding it to the shopping cart.
      * Returns true if the purchase was successful, false if the product is
      * out of stock.
      *
@@ -95,31 +107,34 @@ public class StoreFront {
      * @return {@code true} if the purchase succeeded, {@code false} if out of stock
      */
     public boolean purchaseProduct(int index) {
-        if (index < 0 || index >= inventory.size()) {
+        SalableProduct product = inventoryManager.getProduct(index);
+        if (product == null) {
             return false;
         }
-        SalableProduct product = inventory.get(index);
-        if (product.getQuantity() <= 0) {
-            return false;
+        if (inventoryManager.removeProduct(product)) {
+            shoppingCart.addProduct(product);
+            return true;
         }
-        product.setQuantity(product.getQuantity() - 1);
-        return true;
+        return false;
     }
 
     /**
-     * Cancels a purchase (returns a product) by increasing its inventory
-     * quantity by one.
+     * Cancels a purchase (returns a product) by removing it from the cart
+     * and adding it back to inventory.
      *
-     * @param index the zero-based index of the product in the inventory list
+     * @param cartIndex the zero-based index of the product in the cart
      * @return {@code true} if the return succeeded, {@code false} if the index is invalid
      */
-    public boolean returnProduct(int index) {
-        if (index < 0 || index >= inventory.size()) {
+    public boolean returnProduct(int cartIndex) {
+        SalableProduct product = shoppingCart.getProduct(cartIndex);
+        if (product == null) {
             return false;
         }
-        SalableProduct product = inventory.get(index);
-        product.setQuantity(product.getQuantity() + 1);
-        return true;
+        if (shoppingCart.removeProduct(product)) {
+            inventoryManager.addProduct(product);
+            return true;
+        }
+        return false;
     }
 
     /**
@@ -128,19 +143,41 @@ public class StoreFront {
      * @return the inventory size
      */
     public int getInventorySize() {
-        return inventory.size();
+        return inventoryManager.getInventorySize();
     }
 
     /**
-     * Returns the product at the specified index.
+     * Returns the product at the specified index in the inventory.
      *
      * @param index the zero-based index of the product
      * @return the {@link SalableProduct} at the given index, or {@code null} if invalid
      */
     public SalableProduct getProduct(int index) {
-        if (index < 0 || index >= inventory.size()) {
-            return null;
-        }
-        return inventory.get(index);
+        return inventoryManager.getProduct(index);
+    }
+
+    /**
+     * Returns the number of items in the shopping cart.
+     *
+     * @return the cart size
+     */
+    public int getCartSize() {
+        return shoppingCart.getCartSize();
+    }
+
+    /**
+     * Empties the shopping cart.
+     */
+    public void emptyCart() {
+        shoppingCart.emptyCart();
+    }
+
+    /**
+     * Returns the total price of all items in the cart.
+     *
+     * @return the cart total
+     */
+    public double getCartTotal() {
+        return shoppingCart.getTotal();
     }
 }
