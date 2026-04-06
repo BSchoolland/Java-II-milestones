@@ -2,6 +2,7 @@ package com.bschoolland.services;
 
 import com.bschoolland.models.SalableProduct;
 
+import java.util.Comparator;
 import java.util.List;
 
 /**
@@ -111,7 +112,8 @@ public class StoreFront {
         if (product == null) {
             return false;
         }
-        if (inventoryManager.removeProduct(product)) {
+        if (product.getQuantity() > 0) {
+            product.setQuantity(product.getQuantity() - 1);
             shoppingCart.addProduct(product);
             return true;
         }
@@ -131,7 +133,7 @@ public class StoreFront {
             return false;
         }
         if (shoppingCart.removeProduct(product)) {
-            inventoryManager.addProduct(product);
+            product.setQuantity(product.getQuantity() + 1);
             return true;
         }
         return false;
@@ -179,5 +181,15 @@ public class StoreFront {
      */
     public double getCartTotal() {
         return shoppingCart.getTotal();
+    }
+
+    /**
+     * Sorts the store inventory using the specified comparator.
+     * Delegates to {@link InventoryManager#sortInventory(Comparator)}.
+     *
+     * @param comparator the {@link Comparator} to determine the sort order
+     */
+    public void sortInventory(Comparator<SalableProduct> comparator) {
+        inventoryManager.sortInventory(comparator);
     }
 }

@@ -4,6 +4,8 @@ import com.bschoolland.models.SalableProduct;
 import com.bschoolland.services.StoreFront;
 import com.bschoolland.util.InputUtilities;
 
+import java.util.Comparator;
+
 /**
  * Handles the customer-facing actions for the Game Item Shop application.
  * Provides a console menu allowing the customer to view products,
@@ -49,9 +51,10 @@ public class CustomerActions {
             System.out.println("  3. View Cart         (See Your Items)");
             System.out.println("  4. Return an Item    (Remove from Cart)");
             System.out.println("  5. Checkout          (Complete Purchase)");
+            System.out.println("  6. Sort Products     (Sort Inventory)");
             System.out.println("  0. Leave the Shop    (Exit)");
             System.out.println("==========================================");
-            int choice = inputUtilities.readInt("What would you like to do? ", 0, 5);
+            int choice = inputUtilities.readInt("What would you like to do? ", 0, 6);
             switch (choice) {
                 case 1:
                     viewProducts();
@@ -67,6 +70,9 @@ public class CustomerActions {
                     break;
                 case 5:
                     checkout();
+                    break;
+                case 6:
+                    sortProducts();
                     break;
                 case 0:
                     exitRequested = true;
@@ -194,5 +200,44 @@ public class CustomerActions {
         System.out.println("\"Pleasure doing business with you, adventurer!\"");
         System.out.println("  Total paid: " + String.format("%.2f", total) + " gold.");
         System.out.println("\"May your battles be victorious!\"");
+    }
+
+    /**
+     * Allows the customer to sort the store inventory by name or price,
+     * in ascending or descending order. Uses {@link Comparator} and
+     * {@link Comparator#reversed()} from the Collections Framework.
+     * Displays the sorted inventory after the sort is applied.
+     */
+    private void sortProducts() {
+        System.out.println();
+        System.out.println("\"Want me to rearrange the shelves? Sure thing!\"");
+        System.out.println("  1. Sort by Name  (A-Z)");
+        System.out.println("  2. Sort by Name  (Z-A)");
+        System.out.println("  3. Sort by Price (Low to High)");
+        System.out.println("  4. Sort by Price (High to Low)");
+        System.out.println("  0. Cancel");
+        int choice = inputUtilities.readInt("How would you like the products sorted? ", 0, 4);
+        switch (choice) {
+            case 1:
+                store.sortInventory(SalableProduct.COMPARE_BY_NAME);
+                System.out.println("\"Sorted by name, A to Z!\"");
+                break;
+            case 2:
+                store.sortInventory(SalableProduct.COMPARE_BY_NAME.reversed());
+                System.out.println("\"Sorted by name, Z to A!\"");
+                break;
+            case 3:
+                store.sortInventory(SalableProduct.COMPARE_BY_PRICE);
+                System.out.println("\"Sorted by price, cheapest first!\"");
+                break;
+            case 4:
+                store.sortInventory(SalableProduct.COMPARE_BY_PRICE.reversed());
+                System.out.println("\"Sorted by price, most expensive first!\"");
+                break;
+            case 0:
+                System.out.println("\"No worries, I'll leave things as they are!\"");
+                return;
+        }
+        store.displayProducts();
     }
 }

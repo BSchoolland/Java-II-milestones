@@ -1,14 +1,28 @@
 package com.bschoolland.models;
 
+import java.util.Comparator;
+
 /**
  * Base class representing a salable product in the arena store.
  * All products available for purchase in the store front extend this class.
  * Contains common attributes such as name, description, price, and quantity.
+ * Implements {@link Comparable} to allow sorting by name (case-insensitive) by default.
  *
  * @author Benjamin Schoolland
- * @version 1.0
+ * @version 2.0
  */
-public class SalableProduct {
+public class SalableProduct implements Comparable<SalableProduct> {
+
+    /** Comparator that sorts salable products by name in ascending order (case-insensitive). */
+    public static final Comparator<SalableProduct> COMPARE_BY_NAME =
+            Comparator.comparing(SalableProduct::getName, String.CASE_INSENSITIVE_ORDER);
+
+    /** Comparator that sorts salable products by price in ascending order. */
+    public static final Comparator<SalableProduct> COMPARE_BY_PRICE =
+            Comparator.comparingDouble(SalableProduct::getPrice);
+
+    /** The unique identifier for this product. */
+    private int id;
 
     /** The name of the product. */
     private String name;
@@ -31,10 +45,29 @@ public class SalableProduct {
      * @param quantity    the quantity available in inventory
      */
     public SalableProduct(String name, String description, double price, int quantity) {
+        this.id = 0;
         this.name = name;
         this.description = description;
         this.price = price;
         this.quantity = quantity;
+    }
+
+    /**
+     * Returns the unique identifier for this product.
+     *
+     * @return the product id
+     */
+    public int getId() {
+        return id;
+    }
+
+    /**
+     * Sets the unique identifier for this product.
+     *
+     * @param id the new product id
+     */
+    public void setId(int id) {
+        this.id = id;
     }
 
     /**
@@ -107,6 +140,19 @@ public class SalableProduct {
      */
     public void setQuantity(int quantity) {
         this.quantity = quantity;
+    }
+
+    /**
+     * Compares this product to another product based on name.
+     * Comparison is case-insensitive and follows alphabetical ordering.
+     *
+     * @param other the product to compare to
+     * @return a negative integer, zero, or a positive integer as this product's
+     *         name is less than, equal to, or greater than the other product's name
+     */
+    @Override
+    public int compareTo(SalableProduct other) {
+        return this.name.compareToIgnoreCase(other.getName());
     }
 
     /**
