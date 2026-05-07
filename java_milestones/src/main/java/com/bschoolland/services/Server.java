@@ -3,25 +3,29 @@ package com.bschoolland.services;
 import java.io.*;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * A socket-based server that listens for inventory commands over the network.
- * Delegates command parsing and execution to the {@link ParserService}.
+ * A multi-threaded socket-based server that listens for inventory commands
+ * over the network. Each accepted client connection is handed off to a
+ * {@link ServerWorker} running on its own thread (thread-per-client pattern).
+ * <p>
+ * All workers share a single {@link ParserService} (and therefore a single
+ * {@link InventoryManager}), so thread safety of the underlying inventory
+ * is ensured via synchronization in {@code InventoryManager}.
+ * <p>
  * Can be run as a standalone JAR application or started as a background
  * daemon thread within the Store Front Application.
- * <p>
- * The server accepts one connection at a time. Each client sends a single
- * command line, receives the JSON response, and disconnects.
  *
  * @author Benjamin Schoolland
- * @version 1.0
+ * @version 2.0
  */
 public class Server implements Runnable {
 
     /** The default port the server listens on. */
     public static final int DEFAULT_PORT = 9876;
 
-    /** The parser service that handles command processing. */
+    /** The parser service that handles command processing (shared across all workers). */
     private final ParserService parserService;
 
     /** The port to listen on. */
@@ -32,6 +36,9 @@ public class Server implements Runnable {
 
     /** Flag indicating whether the server is running. */
     private volatile boolean running;
+
+    /** Counter for assigning unique client IDs. */
+    private final AtomicInteger clientCounter = new AtomicInteger(0);
 
     /**
      * Constructs a new Server with the specified parser service and default port.
@@ -75,7 +82,7 @@ public class Server implements Runnable {
                 serverSocket.close();
             }
         } catch (IOException e) {
-            System.err.println("Error stopping server: " + e.getMessage());
+            System.err.println("[Benjamin Schoolland Server] Error stopping server: " + e.getMessage());
         }
     }
 
@@ -90,70 +97,40 @@ public class Server implements Runnable {
 
     /**
      * The main run loop for the server.
-     * Opens a server socket and accepts client connections,
-     * delegating each to {@link #handleClient(Socket)}.
+     * Opens a server socket and accepts client connections. Each accepted
+     * connection is handed off to a new {@link ServerWorker} thread so
+     * that multiple clients can be served concurrently.
      */
     @Override
     public void run() {
         try {
             serverSocket = new ServerSocket(port);
             running = true;
-            System.out.println("Server started on port " + port);
+            System.out.println("[Benjamin Schoolland Server] Server started on port " + port);
 
             while (running) {
                 try {
                     Socket clientSocket = serverSocket.accept();
-                    handleClient(clientSocket);
+                    int clientId = clientCounter.incrementAndGet();
+                    String clientLabel = "Client-" + clientId
+                            + " (" + clientSocket.getInetAddress().getHostAddress() + ")";
+
+                    System.out.println("[Benjamin Schoolland Server] " + clientLabel + " connected");
+
+                    ServerWorker worker = new ServerWorker(clientSocket, parserService, clientLabel);
+                    Thread workerThread = new Thread(worker, "Worker-" + clientId);
+                    workerThread.setDaemon(true);
+                    workerThread.start();
                 } catch (IOException e) {
                     if (running) {
-                        System.err.println("Error accepting client connection: " + e.getMessage());
+                        System.err.println("[Benjamin Schoolland Server] Error accepting connection: " + e.getMessage());
                     }
                 }
             }
         } catch (IOException e) {
-            System.err.println("Could not start server on port " + port + ": " + e.getMessage());
+            System.err.println("[Benjamin Schoolland Server] Could not start on port " + port + ": " + e.getMessage());
         } finally {
             running = false;
-        }
-    }
-
-    /**
-     * Handles a single client connection. Reads the command line,
-     * delegates to the {@link ParserService}, and sends back the result.
-     *
-     * @param clientSocket the connected client socket
-     */
-    private void handleClient(Socket clientSocket) {
-        try (BufferedReader in = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
-             PrintWriter out = new PrintWriter(clientSocket.getOutputStream(), true)) {
-
-            String commandLine = in.readLine();
-            if (commandLine == null || commandLine.isEmpty()) {
-                out.println("{\"error\": \"No command received\"}");
-                return;
-            }
-
-            // For ADD command, the JSON payload may follow on subsequent lines
-            if (commandLine.toUpperCase().startsWith("ADD")) {
-                StringBuilder fullCommand = new StringBuilder(commandLine);
-                String additionalLine;
-                while ((additionalLine = in.readLine()) != null) {
-                    fullCommand.append(additionalLine);
-                }
-                commandLine = fullCommand.toString();
-            }
-
-            String result = parserService.parseCommand(commandLine);
-            out.println(result);
-
-        } catch (IOException e) {
-            System.err.println("Error handling client: " + e.getMessage());
-        } finally {
-            try {
-                clientSocket.close();
-            } catch (IOException e) {
-                System.err.println("Error closing client socket: " + e.getMessage());
-            }
         }
     }
 
@@ -177,7 +154,7 @@ public class Server implements Runnable {
         Server server = new Server(parserService, port);
 
         // Run on the main thread (blocking) when run as standalone JAR
-        System.out.println("Starting Inventory Server...");
+        System.out.println("[Benjamin Schoolland Server] Starting Inventory Server...");
         server.run();
     }
 }
